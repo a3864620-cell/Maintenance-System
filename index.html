@@ -10,7 +10,7 @@
 <script>
 /* 版本號:每次改完 index.html 上傳到 GitHub 前,把這個改成新的(例如日期加序號),
    手機打開時發現 GitHub 上的版本號不一樣,就會出現「點這裡更新」 */
-var APP_VERSION = "2026-10-06.1";
+var APP_VERSION = "2026-12-31.1";
 /* 放在 GitHub 等外部網站時,API 網址填這裡(Apps Script 部署後的 /exec 網址) */
 var API_URL = "https://script.google.com/macros/s/AKfycbzB-Ry74ubI9b-B3zg_uWy39OaMzKjkWGeeDC3huIC3dyMDHjwsIE9tDDi0fjYIpZSrpA/exec";
 /* 網頁一打開就先去抓資料,跟下載 React 同時進行,不用等畫面程式載完才開始抓 */
@@ -815,6 +815,10 @@ function TicketFormPage(props) {
       props.showToast("請填寫維修內容才能結案", "error");
       return;
     }
+    if (status === "已完成" && showParts && cart.length && !technicianList.length) {
+      props.showToast("這張單有更換零件,請先指派技術員才能結案", "error");
+      return;
+    }
     if (needMeter && !meterId) {
       props.showToast("請選擇抄表客戶,抄表系統才會提醒送碳粉", "error");
       return;
@@ -896,7 +900,7 @@ function TicketFormPage(props) {
 
     h("label", { className: "field-label" }, "處理狀態"),
     h(ToggleRow, { options: statusOptions, value: status, onChange: setStatus }),
-    status === "已完成" && showParts ? h("div", { className: "field-hint-sm" }, "在下面選這次更換的零件。送出時系統會檢查庫存是否足夠,不夠的話會擋下來並提醒你") : null,
+    status === "已完成" && showParts ? h("div", { className: "field-hint-sm" }, "在下面選這次更換的零件。送出時系統會檢查庫存是否足夠,不夠的話會擋下來並提醒你。有選零件就一定要指派技術員") : null,
 
     showParts && status === "已完成" ? h(React.Fragment, null,
       h("label", { className: "field-label" }, "更換零件(結案時會從庫存扣掉)"),
